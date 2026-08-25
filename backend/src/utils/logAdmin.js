@@ -6,4 +6,6 @@ function logAdmin(action, details = '') {
   AdminLog.create({ action, details }).catch((err) => console.error('AdminLog failed:', err.message));
 }
 
-module.exports = { logAdmin };
+logAdmin.logAdmin = logAdmin;
+module.exports = logAdmin;
+module.exports.logAdmin = logAdmin;

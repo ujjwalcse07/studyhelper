@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const SubjectGuide = require('../models/SubjectGuide');
 const { requireAdmin } = require('../middleware/auth');
-const logAdmin = require('../utils/logAdmin');
+const { logAdmin } = require('../utils/logAdmin');
 
 const { toCsv } = require('../utils/csv');
 
@@ -127,13 +127,25 @@ router.post('/', requireAdmin, async (req, res) => {
     if (!data.slug && data.title) {
       data.slug = data.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     }
+    
+    // Check if slug already exists
+    if (data.slug) {
+      const existing = await SubjectGuide.findOne({ slug: data.slug });
+      if (existing) {
+        return res.status(400).json({ message: `A subject guide with slug "${data.slug}" already exists. Please edit it or use a different title/slug.` });
+      }
+    }
+
     data.updatedAt = Date.now();
     const guide = new SubjectGuide(data);
     await guide.save();
     
-    await logAdmin('CREATE_SUBJECT_GUIDE', `Created subject guide: ${guide.title} by Admin ID: ${req.adminId || 'admin'}`);
+    logAdmin('CREATE_SUBJECT_GUIDE', `Created subject guide: ${guide.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.status(201).json(guide);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: `A subject guide with this slug already exists.` });
+    }
     res.status(500).json({ message: err.message });
   }
 });

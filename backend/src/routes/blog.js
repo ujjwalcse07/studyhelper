@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const BlogPost = require('../models/BlogPost');
 const { requireAdmin } = require('../middleware/auth');
-const logAdmin = require('../utils/logAdmin');
+const { logAdmin } = require('../utils/logAdmin');
 
 const { toCsv } = require('../utils/csv');
 
@@ -133,6 +133,13 @@ router.post('/', requireAdmin, async (req, res) => {
     if (!data.slug && data.title) {
       data.slug = data.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     }
+
+    if (data.slug) {
+      const existing = await BlogPost.findOne({ slug: data.slug });
+      if (existing) {
+        return res.status(400).json({ message: `A blog post with slug "${data.slug}" already exists.` });
+      }
+    }
     
     // Calculate read time: avg 200 words/min
     if (data.content) {
@@ -143,9 +150,12 @@ router.post('/', requireAdmin, async (req, res) => {
     const post = new BlogPost(data);
     await post.save();
     
-    await logAdmin('CREATE_BLOG_POST', `Created post: ${post.title} by Admin ID: ${req.adminId || 'admin'}`);
+    logAdmin('CREATE_BLOG_POST', `Created post: ${post.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.status(201).json(post);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: `A blog post with this slug already exists.` });
+    }
     res.status(500).json({ message: err.message });
   }
 });
