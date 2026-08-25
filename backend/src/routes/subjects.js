@@ -26,11 +26,12 @@ router.get('/public', async (req, res) => {
       query.semester = semester;
     }
 
+    const sortLower = (sort || '').toLowerCase();
     let sortObj = { semester: 1, title: 1 };
-    if (sort === 'newest') sortObj = { createdAt: -1 };
-    else if (sort === 'oldest') sortObj = { createdAt: 1 };
-    else if (sort === 'az') sortObj = { title: 1 };
-    else if (sort === 'za') sortObj = { title: -1 };
+    if (sortLower === 'newest') sortObj = { createdAt: -1 };
+    else if (sortLower === 'oldest') sortObj = { createdAt: 1 };
+    else if (sortLower === 'az' || sortLower === 'a-z') sortObj = { title: 1 };
+    else if (sortLower === 'za' || sortLower === 'z-a') sortObj = { title: -1 };
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
     
@@ -50,6 +51,7 @@ router.get('/public', async (req, res) => {
 
     res.json({
       guides: formattedGuides,
+      subjects: formattedGuides,
       total,
       page: parseInt(page),
       totalPages: Math.ceil(total / parseInt(limit))
