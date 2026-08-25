@@ -657,6 +657,7 @@ const guides = [
     ],
     metaDescription: 'Complete Engineering Mathematics guide for SBTE 1st Sem — matrices, calculus, trigonometry, complex numbers, coordinate geometry with MCQs and solved examples.'
   }
+];
 
 async function seedSubjectGuides() {
   try {

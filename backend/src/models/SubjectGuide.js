@@ -5,7 +5,7 @@ const subjectGuideSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   branch: { type: String, required: true, enum: ['CSE', 'IT', 'BOTH'] },
   semester: { type: Number, required: true, enum: [1, 2, 3, 4, 5, 6] },
-  introduction: { type: String, required: true },
+  introduction: { type: String, default: '' },
   concepts: [{ heading: String, explanation: String }],
   chapters: [{ title: String, summary: String, keyPoints: [String] }],
   importantQuestions: [String],

@@ -131,7 +131,7 @@ router.post('/', requireAdmin, async (req, res) => {
     const guide = new SubjectGuide(data);
     await guide.save();
     
-    await logAdmin('CREATE_SUBJECT_GUIDE', `Created subject guide: ${guide.title} by Admin ID: ${req.user.id}`);
+    await logAdmin('CREATE_SUBJECT_GUIDE', `Created subject guide: ${guide.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.status(201).json(guide);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -146,7 +146,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     const guide = await SubjectGuide.findByIdAndUpdate(req.params.id, data, { new: true });
     if (!guide) return res.status(404).json({ message: 'Subject guide not found' });
     
-    await logAdmin('UPDATE_SUBJECT_GUIDE', `Updated subject guide: ${guide.title} by Admin ID: ${req.user.id}`);
+    await logAdmin('UPDATE_SUBJECT_GUIDE', `Updated subject guide: ${guide.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.json(guide);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -159,7 +159,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     const guide = await SubjectGuide.findByIdAndDelete(req.params.id);
     if (!guide) return res.status(404).json({ message: 'Subject guide not found' });
     
-    await logAdmin('DELETE_SUBJECT_GUIDE', `Deleted subject guide: ${guide.title} by Admin ID: ${req.user.id}`);
+    await logAdmin('DELETE_SUBJECT_GUIDE', `Deleted subject guide: ${guide.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.json({ message: 'Subject guide deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });

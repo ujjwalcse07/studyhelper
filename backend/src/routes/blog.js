@@ -143,7 +143,7 @@ router.post('/', requireAdmin, async (req, res) => {
     const post = new BlogPost(data);
     await post.save();
     
-    await logAdmin('CREATE_BLOG_POST', `Created post: ${post.title} by Admin ID: ${req.user.id}`);
+    await logAdmin('CREATE_BLOG_POST', `Created post: ${post.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.status(201).json(post);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -164,7 +164,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     const post = await BlogPost.findByIdAndUpdate(req.params.id, data, { new: true });
     if (!post) return res.status(404).json({ message: 'Post not found' });
     
-    await logAdmin('UPDATE_BLOG_POST', `Updated post: ${post.title} by Admin ID: ${req.user.id}`);
+    await logAdmin('UPDATE_BLOG_POST', `Updated post: ${post.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.json(post);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -177,7 +177,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     const post = await BlogPost.findByIdAndDelete(req.params.id);
     if (!post) return res.status(404).json({ message: 'Post not found' });
     
-    await logAdmin('DELETE_BLOG_POST', `Deleted post: ${post.title} by Admin ID: ${req.user.id}`);
+    await logAdmin('DELETE_BLOG_POST', `Deleted post: ${post.title} by Admin ID: ${req.adminId || 'admin'}`);
     res.json({ message: 'Post deleted' });
   } catch (err) {
     res.status(500).json({ message: err.message });

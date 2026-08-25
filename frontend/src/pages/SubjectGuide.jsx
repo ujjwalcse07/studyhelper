@@ -154,7 +154,8 @@ const SubjectGuide = () => {
                                         <div className="space-y-3">
                                             {mcq.options.map((opt, oIdx) => {
                                                 const isSelected = selectedAnswers[mIdx] === oIdx;
-                                                const isCorrect = oIdx === mcq.correctOptionIndex;
+                                                const correctIdx = mcq.correctIndex !== undefined ? mcq.correctIndex : mcq.correctOptionIndex;
+                                                const isCorrect = oIdx === correctIdx;
                                                 const showResult = selectedAnswers[mIdx] !== undefined;
                                                 
                                                 let btnClass = "w-full text-left p-4 rounded-lg border transition-all duration-200 ";
